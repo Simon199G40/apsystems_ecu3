@@ -16,7 +16,7 @@
       "cannot_connect": "Unable to connect to ECU-3",
       "invalid_host": "Invalid IP address",
       "scan_interval_too_low": "Polling interval must be at least 60 seconds",
-	  "invalid_ecu": "Unable to read ECU information",
+      "invalid_ecu": "Unable to read ECU information",
       "custom_model_required": "Custom model name is required when 'Custom' is selected"
     },
     "abort": {
@@ -64,6 +64,14 @@
       },
       "temperature": {
         "name": "Channel {channel} temperature"
+      },
+      "ip_address": {
+        "name": "IP address"
+      }
+    },
+    "button": {
+      "reload": {
+        "name": "Reload integration"
       }
     }
   }

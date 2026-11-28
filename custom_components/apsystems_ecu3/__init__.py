@@ -12,7 +12,7 @@ from .coordinator import APSystemsECU3Coordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
 
 type APSystemsECU3ConfigEntry = ConfigEntry[APSystemsECU3Coordinator]
 

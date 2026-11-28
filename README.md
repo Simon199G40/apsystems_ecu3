@@ -102,6 +102,8 @@ Sensors:
 - System Power
 - Inverters Online
 - Firmware Version
+- IP Address (diagnostic)
+- Reload integration (button, soft restart without rebooting Home Assistant)
 
 ### Micro-Inverter Device
 

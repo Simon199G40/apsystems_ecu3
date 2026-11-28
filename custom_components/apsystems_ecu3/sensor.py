@@ -20,8 +20,10 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import (
@@ -43,7 +45,7 @@ from .coordinator import APSystemsECU3Coordinator
 
 
 def _async_force_object_id(
-    entity: SensorEntity,
+    entity: Entity,
     object_id: str,
 ) -> None:
     """Force this entity's entity_id via the entity registry.
@@ -54,7 +56,8 @@ def _async_force_object_id(
     same mechanism used by the "reset to default ID" button in the UI.
     """
 
-    desired_entity_id = f"{SENSOR_DOMAIN}.{object_id}"
+    platform_domain = entity.entity_id.split(".", 1)[0]
+    desired_entity_id = f"{platform_domain}.{object_id}"
 
     if entity.entity_id == desired_entity_id:
         return
@@ -149,6 +152,13 @@ async def async_setup_entry(
                 ecu_id,
             )
         )
+
+    entities.append(
+        ECU3IPAddressSensor(
+            coordinator,
+            ecu_id,
+        )
+    )
 
     inverter_model = (
         entry.options.get(
@@ -270,6 +280,7 @@ class ECU3HomeSensor(
                 "software_version",
             ),
             name=f"APSystems ECU-3 {ecu_id}",
+            configuration_url=f"http://{coordinator.host}",
         )
 
     async def async_added_to_hass(
@@ -294,6 +305,69 @@ class ECU3HomeSensor(
             DATA_HOME
         ].get(
             self.entity_description.value_key,
+        )
+
+
+class ECU3IPAddressSensor(
+    CoordinatorEntity,
+    SensorEntity,
+):
+    """IP address of the ECU-3 gateway (diagnostic)."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "ip_address"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:ip-network"
+
+    def __init__(
+        self,
+        coordinator,
+        ecu_id,
+    ) -> None:
+
+        super().__init__(
+            coordinator,
+        )
+
+        self._attr_unique_id = f"{ecu_id}_ip_address"
+
+        self._object_id = f"{DOMAIN}_{ecu_id}_ip_address"
+
+        self._attr_device_info = DeviceInfo(
+            identifiers={
+                (
+                    DOMAIN,
+                    ecu_id,
+                )
+            },
+        )
+
+    @property
+    def available(
+        self,
+    ) -> bool:
+        """The configured IP is known even if the ECU is unreachable."""
+
+        return True
+
+    @property
+    def native_value(
+        self,
+    ):
+        """Return the configured ECU-3 IP address."""
+
+        return self.coordinator.host
+
+    async def async_added_to_hass(
+        self,
+    ) -> None:
+        """Run when entity about to be added to hass."""
+
+        await super().async_added_to_hass()
+
+        _async_force_object_id(
+            self,
+            self._object_id,
         )
 
 
